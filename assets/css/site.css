@@ -1011,3 +1011,9 @@ html.light .about-home{background:rgba(0,0,0,.02)}
 .about-home h2{font-size:clamp(1.4rem,3.4vw,2rem)}
 .about-home p{margin:0;line-height:1.8;color:var(--ink);opacity:.92}
 .about-home a{color:inherit;text-decoration:underline;text-decoration-color:rgba(169,140,255,.6);text-underline-offset:3px}
+
+/* אזורי שירות */
+.areas{list-style:none;margin:0;padding:0;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.areas li{display:grid;gap:4px;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.025)}
+.areas li a{color:inherit;text-decoration:none}.areas li a b{text-decoration:underline;text-decoration-color:rgba(169,140,255,.6);text-underline-offset:3px}
+.areas li span{color:var(--muted);font-size:.92rem}
