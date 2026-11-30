@@ -1002,3 +1002,12 @@ html.light .heal-cta .k{background:linear-gradient(270deg,#0F8A66,#2A5FC4 45%,#7
 .dr-in>div[hidden]{display:none}
 .dr-in h2{padding:0 34px}
 @media (max-height:760px){.dr-stage{height:240px}.dr-stage canvas{height:240px;width:272px}.dr-in{padding:18px 16px}}
+
+/* SEO: keyword H1 styled as eyebrow; slogan keeps the big look */
+.h1-look{font-family:var(--f-d);font-weight:800;letter-spacing:-.01em;line-height:1.04;text-wrap:balance;margin:0;font-size:clamp(1.9rem,8.4vw,3.6rem);white-space:nowrap}
+.hero-ink h1.hi-eye,h1.hi-eye{font:500 .92rem/1.5 var(--f-b);color:var(--muted);letter-spacing:0;white-space:normal;margin:0}
+.about-home{display:grid;gap:12px;margin:28px 0;padding:22px clamp(18px,3vw,30px);border:1px solid var(--line);border-radius:22px;background:rgba(255,255,255,.025);box-sizing:border-box}
+html.light .about-home{background:rgba(0,0,0,.02)}
+.about-home h2{font-size:clamp(1.4rem,3.4vw,2rem)}
+.about-home p{margin:0;line-height:1.8;color:var(--ink);opacity:.92}
+.about-home a{color:inherit;text-decoration:underline;text-decoration-color:rgba(169,140,255,.6);text-underline-offset:3px}
