@@ -402,7 +402,7 @@ const ttGuard = () => { let hp = document.getElementById('tt-hp'); if (!hp) { co
         errs.push(setErr('h-name', val('name').length >= 2 ? '' : 'נא למלא שם מלא'));
         errs.push(setErr('h-id', !val('idnum') || validId(val('idnum')) ? '' : 'מספר תעודת הזהות לא תקין'));
         const a = ageFrom(val('dob'));
-        errs.push(setErr('h-dob', a === null ? 'נא לבחור תאריך לידה' : (a < 14 || a > 110) ? 'נא לבדוק את תאריך הלידה' : ''));
+        errs.push(setErr('h-dob', a === null ? 'נא לבחור תאריך לידה' : a < 16 ? 'הקעקוע מבוצע מגיל 16 ומעלה' : a > 110 ? 'נא לבדוק את תאריך הלידה' : ''));
         errs.push(setErr('h-phone', validPhone(val('phone')) ? '' : 'נא למלא מספר טלפון תקין'));
         errs.push(setErr('h-address', val('address').length >= 4 ? '' : 'נא למלא כתובת מגורים'));
         errs.push(setErr('h-design', val('design').length >= 2 ? '' : 'ספרו בכמה מילים מה מקעקעים'));
