@@ -501,7 +501,7 @@ const ttGuard = () => { let hp = document.getElementById('tt-hp'); if (!hp) { co
     const x = new Date(), t = x.getFullYear() * 1e4 + (x.getMonth() + 1) * 100 + x.getDate();
     if (t >= 20261204 && t <= 20261212) {
       const s = d.querySelector('script[src*="assets/js/site.js"]');
-      if (s) import(new URL('dreidel/dreidel.js', s.src).href).catch(() => {});
+      if (s) import(new URL('dreidel/dreidel.js' + new URL(s.src).search, s.src).href).catch(() => {});
     }
   })();
 
