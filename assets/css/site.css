@@ -1019,3 +1019,5 @@ html.light .about-home{background:rgba(0,0,0,.02)}
 .areas li span{color:var(--muted);font-size:.92rem}
 
 .hi-orb picture{display:contents}
+
+.linkbtn{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-weight:600}

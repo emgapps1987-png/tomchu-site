@@ -365,8 +365,8 @@ const ttGuard = () => { let hp = document.getElementById('tt-hp'); if (!hp) { co
     const today = () => { const x = new Date(); x.setMinutes(x.getMinutes() - x.getTimezoneOffset()); return x.toISOString().slice(0, 10); };
     if (!val('tdate')) F('tdate').value = today();
     const DRAFT = 'tt-health-draft';
-    const saveDraft = () => { const o = {}; [...f.elements].forEach((el) => { if (!el.name || el.type === 'checkbox') return; if (el.type === 'radio') { if (el.checked) o[el.name] = el.value; } else o[el.name] = el.value; }); try { sessionStorage.setItem(DRAFT, JSON.stringify(o)); } catch (e) {} };
-    try { const o = JSON.parse(sessionStorage.getItem(DRAFT) || 'null'); if (o) Object.keys(o).forEach((k) => { const el = F(k); if (!el) return; if (el.length && el[0] && el[0].type === 'radio') [...el].forEach((r) => { r.checked = r.value === o[k]; }); else el.value = o[k]; }); } catch (e) {}
+    const saveDraft = () => { const o = {}; [...f.elements].forEach((el) => { if (!el.name || el.type === 'checkbox') return; if (el.type === 'radio') { if (el.checked) o[el.name] = el.value; } else o[el.name] = el.value; }); try { localStorage.setItem(DRAFT, JSON.stringify({ t: Date.now(), d: o })); } catch (e) {} };
+    try { let o = JSON.parse(localStorage.getItem(DRAFT) || 'null'); if (o && (!o.t || Date.now() - o.t > 72 * 36e5)) { localStorage.removeItem(DRAFT); o = null; } o = o && o.d; if (o && Object.keys(o).some((k) => k !== 'tdate' && o[k])) { Object.keys(o).forEach((k) => { const el = F(k); if (!el) return; if (el.length && el[0] && el[0].type === 'radio') [...el].forEach((r) => { r.checked = r.value === o[k]; }); else el.value = o[k]; }); f.insertAdjacentHTML('afterbegin', '<p class="hnote" id="h-restored" role="status">המשכנו מאיפה שעצרת: מה שמילאת נשמר רק בטלפון שלך, ל־3 ימים. <button type="button" class="linkbtn" id="h-fresh">להתחיל מחדש</button></p>'); $('#h-fresh').addEventListener('click', () => { try { localStorage.removeItem(DRAFT); } catch (e) {} location.reload(); }); } } catch (e) {}
     const setErr = (id, msg) => { const el = $('#' + id), er = $('#' + id + '-err'); if (er) er.textContent = msg; if (el) el.setAttribute('aria-invalid', msg ? 'true' : 'false'); return msg ? el : null; };
     const showQ = (q) => { const yes = (F(q.id).value || '') === 'כן'; $('#qn-' + q.id).hidden = !yes; $('#qdw-' + q.id).hidden = !yes; };
     QS.forEach(showQ);
@@ -483,7 +483,7 @@ const ttGuard = () => { let hp = document.getElementById('tt-hp'); if (!hp) { co
         } catch (e) { ok = false; }
       } else await new Promise((r) => setTimeout(r, 700));
       btn.disabled = false; btn.textContent = 'שליחה לתום';
-      if (ok) { try { sessionStorage.removeItem(DRAFT); } catch (e) {} }
+      if (ok) { try { localStorage.removeItem(DRAFT); } catch (e) {} }
       showDone(ok);
     };
     f.addEventListener('submit', (e) => {
