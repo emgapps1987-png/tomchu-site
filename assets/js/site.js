@@ -221,6 +221,14 @@ const ttGuard = () => { let hp = document.getElementById('tt-hp'); if (!hp) { co
   $$('[data-wa]').forEach((a) => { a.href = wa(a.dataset.wa); });
   $$('[data-year]').forEach((s) => { s.textContent = new Date().getFullYear(); });
 
+  /* ---------- gift balance lookup: opens the voucher page (shows amount, used, balance) ---------- */
+  const gb = $('#gift-bal');
+  if (gb) gb.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const raw = $('#gb-code').value.toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/^TT/, '');
+    if (!/^[A-Z0-9]{6,8}$/.test(raw)) { $('#gb-err').textContent = 'הקוד נראה כך: TT ואחריו 6–8 אותיות ומספרים'; return; }
+    location.href = 'https://emgapps1987-png.github.io/tomchu-tattoo-app/#/gift/TT-' + raw;
+  });
   /* ---------- gift voucher: same backend & approval flow as the app ---------- */
   const giftBox = $('#gift');
   if (giftBox) {
