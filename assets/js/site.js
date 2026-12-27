@@ -233,7 +233,12 @@ const ttGuard = () => { let hp = document.getElementById('tt-hp'); if (!hp) { co
     const intl = (p) => { const x = String(p || '').replace(/\D/g, ''); return x.startsWith('972') ? x : '972' + x.replace(/^0/, ''); };
     const wa = (num, t) => `https://wa.me/${num}?text=${encodeURIComponent(t)}`;
     const link = (code) => `${C.app}#/gift/${code}`;
-    const fresh = () => ({ step: 1, amt: '', design: 0, to: '', from: '', phone: '', msg: '', send: 'me', toPhone: '', pay: 'bit' });
+    const fresh = () => ({ step: 1, amt: '', design: 0, to: '', from: '', phone: '', email: '', msg: '', send: 'me', toPhone: '', pay: 'bit' });
+    const okMail = (m) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(m || '').trim());
+    // vouchers bought in this browser, newest first
+    const mine = () => { try { const l = JSON.parse(localStorage.getItem('tt-gifts') || '[]'); return Array.isArray(l) ? l.filter((c) => /^TT-[A-Z0-9]{4,8}$/.test(c)) : []; } catch (e) { return []; } };
+    const addMine = (code) => { try { localStorage.setItem('tt-gifts', JSON.stringify([code, ...mine().filter((c) => c !== code)].slice(0, 20))); } catch (e) {} };
+    const SENDERR = { email: 'כתובת המייל לא תקינה. חזרו שלב אחד ותקנו אותה.', 'bad phone': 'מספר הטלפון לא נראה תקין. חזרו שלב אחד ותקנו אותו.', 'too many': 'נשלחו כמה בקשות מהמספר הזה. נסו שוב בעוד כמה שעות, או כתבו לתום בוואטסאפ.', amount: `הסכום צריך להיות בין ${nis(MIN)} ל־${nis(20000)}. חזרו לשלב הראשון ותקנו אותו.`, 'missing fields': 'חסרים פרטים. חזרו שלב אחד והשלימו אותם.', busy: 'יש עומס כרגע. נסו שוב בעוד כמה דקות.' };
     let g = fresh(), V = null, timer = null;
     const card = (x, extra = '') => `<div class="gv gv-${x.design || 0} ${extra}" role="img" aria-label="שובר מתנה${x.amount ? ' על סך ' + nis(x.amount) : ''}">
       <img class="gv-bird" src="assets/img/logo-dark.png" alt="">
@@ -246,7 +251,7 @@ const ttGuard = () => { let hp = document.getElementById('tt-hp'); if (!hp) { co
     const demoNote = DEMO ? '<p class="gift-demo">תצוגה מקדימה: כאן לא נשמר שובר ולא מתבצע תשלום.</p>' : '';
     function form() {
       const a = parseInt(g.amt, 10) || 0; let b = '';
-      if (g.step === 1) b = `<div id="g-live">${card(liveOf())}</div>
+      if (g.step === 1) b = `${mine().length ? `<div class="gift-paybox stack" style="gap:8px"><b>השוברים ששלחת</b><p class="hint">לחיצה פותחת את השובר ומראה אם תום כבר אישרה את התשלום.</p>${mine().map((c) => `<button type="button" class="btn-out" dir="ltr" data-mine="${c}">🎁 ${c}</button>`).join('')}</div>` : ''}<div id="g-live">${card(liveOf())}</div>
         <div class="stack" style="gap:8px"><label class="lbl" for="g-amt">על איזה סכום השובר?</label>
           <div class="gift-amt" id="g-amt-box"><button type="button" class="gift-step" data-st="50" aria-label="הוספת 50 ש״ח">+</button>
           <span class="gift-amt-in"><span aria-hidden="true">₪</span><input id="g-amt" inputmode="numeric" autocomplete="off" placeholder="${MIN}" value="${esc(g.amt)}" aria-describedby="g-amt-h"></span>
@@ -257,12 +262,13 @@ const ttGuard = () => { let hp = document.getElementById('tt-hp'); if (!hp) { co
         <div class="stack" style="gap:6px"><label class="lbl" for="g-to">שם המקבל/ת</label><input class="fld" id="g-to" maxlength="40" value="${esc(g.to)}" autocomplete="off"><p class="err" id="g-to-err"></p></div>
         <div class="stack" style="gap:6px"><label class="lbl" for="g-from">השם שלך</label><input class="fld" id="g-from" maxlength="40" value="${esc(g.from)}" autocomplete="name"><p class="err" id="g-from-err"></p></div>
         <div class="stack" style="gap:6px"><label class="lbl" for="g-phone">הטלפון שלך</label><input class="fld" id="g-phone" type="tel" inputmode="tel" dir="ltr" maxlength="20" value="${esc(g.phone)}" autocomplete="tel" aria-describedby="g-phone-h"><p class="hint" id="g-phone-h">כדי שתום תזהה את ההעברה ותוכל לחזור אליך</p><p class="err" id="g-phone-err"></p></div>
+        <div class="stack" style="gap:6px"><label class="lbl" for="g-email">המייל שלך</label><input class="fld" id="g-email" type="email" inputmode="email" dir="ltr" maxlength="80" value="${esc(g.email)}" autocomplete="email" required aria-describedby="g-email-h g-email-err"><p class="hint" id="g-email-h">לכאן יישלח אישור על ההזמנה, ואחר כך השובר עצמו כשתום תאשר את התשלום.</p><p class="err" id="g-email-err"></p></div>
         <div class="stack" style="gap:6px"><label class="lbl" for="g-msg">הקדשה (לא חובה)</label><textarea class="fld" id="g-msg" rows="2" maxlength="90">${esc(g.msg)}</textarea></div>
         <div class="stack" style="gap:8px"><span class="lbl" id="g-send-l">איך לשלוח את השובר?</span><div class="grid2" role="group" aria-labelledby="g-send-l">
           <button type="button" class="gift-opt" data-send="me" aria-pressed="${g.send === 'me'}"><b>אשלח בעצמי</b><small>תקבלו את השובר ותעבירו</small></button>
           <button type="button" class="gift-opt" data-send="them" aria-pressed="${g.send === 'them'}"><b>ישר אליה/יו</b><small>בוואטסאפ למקבל/ת</small></button></div>
           ${g.send === 'them' ? `<label class="lbl" for="g-tophone" style="margin-top:4px">הטלפון של המקבל/ת</label><input class="fld" id="g-tophone" type="tel" inputmode="tel" dir="ltr" maxlength="20" value="${esc(g.toPhone)}" autocomplete="off"><p class="err" id="g-tophone-err"></p>` : ''}</div>`;
-      if (g.step === 3) b = `<div class="gift-rows"><div><span>שובר מתנה</span><b dir="ltr">${nis(a)}</b></div><div><span>למי</span><b>${esc(g.to)}</b></div><div><span>שליחה</span><b>${g.send === 'me' ? 'אליי' : 'ישר בוואטסאפ'}</b></div><div><span>תוקף</span><b>5 שנים מיום ההנפקה</b></div><div class="tot"><span>לתשלום</span><b dir="ltr">${nis(a)}</b></div></div>
+      if (g.step === 3) b = `<div class="gift-rows"><div><span>שובר מתנה</span><b dir="ltr">${nis(a)}</b></div><div><span>למי</span><b>${esc(g.to)}</b></div><div><span>אישור למייל</span><b dir="ltr" style="overflow-wrap:anywhere">${esc(g.email.trim())}</b></div><div><span>שליחה</span><b>${g.send === 'me' ? 'אליי' : 'ישר בוואטסאפ'}</b></div><div><span>תוקף</span><b>5 שנים מיום ההנפקה</b></div><div class="tot"><span>לתשלום</span><b dir="ltr">${nis(a)}</b></div></div>
         <div class="stack" style="gap:8px"><span class="lbl" id="g-pay-l">איך משלמים?</span><div class="gift-pay" role="group" aria-labelledby="g-pay-l">
           <button type="button" data-pay="bit" aria-pressed="${g.pay === 'bit'}"><span class="gp-ico gp-bit" lang="en">bit</span>ביט</button>
           <button type="button" data-pay="pbx" aria-pressed="${g.pay === 'pbx'}"><span class="gp-ico gp-pbx" lang="en">PayBox</span>פייבוקס</button></div></div>
@@ -285,7 +291,13 @@ const ttGuard = () => { let hp = document.getElementById('tt-hp'); if (!hp) { co
       $('#g-amt')?.addEventListener('input', (e) => { g.amt = e.target.value.replace(/\D/g, '').slice(0, 5); e.target.value = g.amt; $('#g-amt-box').classList.remove('bad'); $('#g-amt-err').textContent = ''; live(); });
       $$('[data-st]').forEach((b) => b.addEventListener('click', () => { g.amt = String(Math.max(MIN, (parseInt(g.amt, 10) || 0) + +b.dataset.st)); $('#g-amt').value = g.amt; live(); }));
       $$('[data-des]').forEach((b) => b.addEventListener('click', () => { g.design = +b.dataset.des; $$('[data-des]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); live(); }));
-      [['g-to', 'to'], ['g-from', 'from'], ['g-phone', 'phone'], ['g-msg', 'msg'], ['g-tophone', 'toPhone']].forEach(([id, k]) => $('#' + id)?.addEventListener('input', (e) => { g[k] = e.target.value; e.target.removeAttribute('aria-invalid'); const er = $('#' + id + '-err'); if (er) er.textContent = ''; live(); }));
+      [['g-to', 'to'], ['g-from', 'from'], ['g-phone', 'phone'], ['g-email', 'email'], ['g-msg', 'msg'], ['g-tophone', 'toPhone']].forEach(([id, k]) => {
+        const el = $('#' + id); if (!el) return;
+        // some Android keyboards skip "input" on the last autocompleted letter
+        const sync = () => { if (g[k] === el.value) return; g[k] = el.value; el.removeAttribute('aria-invalid'); const er = $('#' + id + '-err'); if (er) er.textContent = ''; if (!['phone', 'email', 'toPhone'].includes(k)) live(); };
+        ['input', 'compositionend', 'change', 'blur'].forEach((ev) => el.addEventListener(ev, sync));
+      });
+      $$('[data-mine]').forEach((b) => b.addEventListener('click', () => { history.replaceState(null, '', '#' + b.dataset.mine.toLowerCase()); status(b.dataset.mine); giftBox.scrollIntoView({ block: 'start' }); }));
       $$('[data-send]').forEach((b) => b.addEventListener('click', () => { g.send = b.dataset.send; form(); }));
       $$('[data-pay]').forEach((b) => b.addEventListener('click', () => { g.pay = b.dataset.pay; $$('[data-pay]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); }));
       $('#g-prev')?.addEventListener('click', () => { g.step--; form(); });
@@ -299,38 +311,41 @@ const ttGuard = () => { let hp = document.getElementById('tt-hp'); if (!hp) { co
         if (!g.to.trim()) errs.push(bad('g-to', 'כתבו למי השובר'));
         if (!g.from.trim()) errs.push(bad('g-from', 'כתבו את השם שלך'));
         if (!okPhone(g.phone)) errs.push(bad('g-phone', 'כתבו מספר טלפון תקין'));
+        if (!okMail(g.email)) errs.push(bad('g-email', g.email.trim() ? 'כתובת המייל לא תקינה' : 'צריך מייל כדי לקבל את האישור והשובר'));
         if (g.send === 'them' && !okPhone(g.toPhone)) errs.push(bad('g-tophone', 'כתבו מספר טלפון תקין'));
         if (errs.length) { errs[0].focus(); return; }
         g.step = 3; form(); giftBox.scrollIntoView({ block: 'start' }); return;
       }
-      const btn = $('#g-next'); btn.disabled = true; btn.textContent = 'שומר את השובר…';
+      const btn = $('#g-next'); btn.disabled = true; btn.textContent = 'שומר את השובר…'; $('#g-send-err').textContent = '';
       const meta = { pay: g.pay, toPhone: g.send === 'them' ? g.toPhone : '' };
       try {
         let code;
         if (DEMO) { code = 'TT-' + Math.random().toString(36).slice(2, 8).toUpperCase(); V = { ok: true, code, status: 'pending', amount: a, design: g.design, to: g.to.trim(), from: g.from.trim(), msg: g.msg.trim() }; }
         else {
-          const r = await fetch(C.endpoint, { method: 'POST', body: JSON.stringify({ ...ttGuard(), kind: 'gift', amount: a, design: g.design, from: g.from.trim(), phone: g.phone, to: g.to.trim(), toPhone: meta.toPhone, msg: g.msg.trim(), pay: g.pay, src: 'site' }), headers: { 'Content-Type': 'text/plain;charset=utf-8' } }).then((x) => x.json());
-          if (!r.ok) throw new Error(r.error); code = r.code;
+          const r = await fetch(C.endpoint, { method: 'POST', body: JSON.stringify({ ...ttGuard(), kind: 'gift', amount: a, design: g.design, from: g.from.trim(), phone: g.phone, email: g.email.trim(), to: g.to.trim(), toPhone: meta.toPhone, msg: g.msg.trim(), pay: g.pay, src: 'site' }), headers: { 'Content-Type': 'text/plain;charset=utf-8' } }).then((x) => x.json());
+          if (!r.ok || !r.code) throw new Error(r.error || 'busy'); code = r.code; addMine(code);
         }
         try { localStorage.setItem('tt-gift-meta-' + code, JSON.stringify(meta)); } catch (e) {}
-        g = fresh(); history.replaceState(null, '', '#' + code.toLowerCase()); status(code);
-      } catch (e) { btn.disabled = false; btn.textContent = 'אישור והמשך לתשלום'; $('#g-send-err').textContent = 'לא הצלחנו לשמור את השובר. בדקו את החיבור לאינטרנט ונסו שוב.'; }
+        g = fresh(); history.replaceState(null, '', '#' + code.toLowerCase()); status(code); giftBox.scrollIntoView({ block: 'start' });
+      } catch (e) { btn.disabled = false; btn.textContent = 'אישור והמשך לתשלום'; $('#g-send-err').textContent = SENDERR[e && e.message] || 'לא הצלחנו לשמור את השובר. בדקו את החיבור לאינטרנט ונסו שוב.'; }
     }
+    const paidText = (v, pay) => `היי תום 🎁 שילמתי ב${pay} על שובר מתנה ${v.code} על ₪${v.amount}${v.to ? ' ל' + v.to : ''}. ${v.from ? 'שמי ' + v.from + '.' : ''}`.trim();
     async function status(code) {
-      clearTimeout(timer); code = code.toUpperCase();
+      clearTimeout(timer); code = code.toUpperCase(); if (V && V.code !== code) V = null;
       let v = V && V.code === code ? V : null;
       if (!v && !DEMO) { try { v = await fetch(`${C.endpoint}?action=gift&code=${encodeURIComponent(code)}`).then((r) => r.json()); } catch (e) { v = { ok: false, net: true }; } }
-      if (!v || !v.ok) { giftBox.innerHTML = `<h2>${v && v.net ? 'אין חיבור כרגע' : 'השובר לא נמצא'}</h2><p class="hint">אפשר לנסות שוב, או לכתוב לתום בוואטסאפ.</p><a class="btn-out" href="${wa(C.wa, 'היי תום, יש לי שאלה לגבי שובר מתנה ' + code)}" target="_blank" rel="noopener">וואטסאפ לתום</a><button type="button" class="btn-gift" id="g-new">לשובר חדש</button>`; $('#g-new').onclick = () => { history.replaceState(null, '', location.pathname); form(); }; return; }
+      if (!v || !v.ok) { giftBox.innerHTML = `<h2>${v && v.net ? 'אין חיבור כרגע' : v && v.error === 'busy' ? 'יש עומס כרגע, נסו שוב עוד מעט' : 'השובר לא נמצא'}</h2><p class="hint">אפשר לנסות שוב, או לכתוב לתום בוואטסאפ.</p><a class="btn-out" href="${wa(C.wa, 'היי תום, יש לי שאלה לגבי שובר מתנה ' + code)}" target="_blank" rel="noopener">וואטסאפ לתום</a><button type="button" class="btn-gift" id="g-new">לשובר חדש</button>`; $('#g-new').onclick = () => { history.replaceState(null, '', location.pathname); form(); }; return; }
       let meta = {}; try { meta = JSON.parse(localStorage.getItem('tt-gift-meta-' + code) || '{}'); } catch (e) {}
       if (v.status === 'pending') {
         const pay = PAY[meta.pay] || 'ביט / פייבוקס', url = (C.pay || {})[meta.pay] || '';
         giftBox.innerHTML = `<h2>כמעט שם!</h2>${card(v, 'gv-pending')}
           <div class="gift-status wait" role="status"><span class="dot" aria-hidden="true"></span><span>ממתין שתום תאשר את התשלום</span></div>
-          <div class="gift-paybox stack" style="gap:10px"><p>מעבירים <b dir="ltr">${nis(v.amount)}</b> ב${pay} לתום גבע:</p>
-            ${url ? `<a class="btn-gift" href="${esc(url)}" target="_blank" rel="noopener">לתשלום ב${pay}</a><p class="hint">אם האפליקציה לא נפתחה – אפשר להעביר ידנית למספר:</p>` : ''}
+          <div class="gift-paybox stack" style="gap:10px"><b>שלב 1: תשלום</b><p>מעבירים <b dir="ltr">${nis(v.amount)}</b> ב${pay} לתום גבע:</p>
+            ${url ? `<a class="btn-gift" href="${esc(url)}" target="_blank" rel="noopener">לתשלום ב${pay}</a><p class="hint">אם האפליקציה לא נפתחה, אפשר להעביר ידנית למספר:</p>` : ''}
             <div class="gift-num"><b dir="ltr">${C.phone}</b><button type="button" class="btn-out sm" id="g-copy">העתקת המספר</button></div>
             <p class="hint">כדאי לכתוב בהערה להעברה: שובר <span dir="ltr">${v.code}</span></p></div>
-          <p class="hint">אחרי שתום רואה את ההעברה היא מאשרת, והשובר נפתח כאן. אפשר לסגור את הדף ולחזור אחר כך מאותו קישור.</p>
+          <div class="gift-paybox stack" style="gap:10px"><b>שלב 2: אישור בוואטסאפ</b><a class="btn-gift" id="g-paid" href="${wa(C.wa, paidText(v, pay))}" target="_blank" rel="noopener">שילמתי: לשלוח לתום בוואטסאפ</a><p class="hint">ההודעה נשלחת מהמספר שלך, וכך תום יודעת שהבקשה אמיתית. היא בודקת שהתשלום הגיע, מאשרת, והשובר נפתח כאן ונשלח למייל.</p></div>
+          <p class="hint">אפשר לסגור את הדף ולחזור אחר כך מאותו קישור, השובר שמור.</p>
           ${DEMO ? '<button type="button" class="btn-out" id="g-sim">תצוגה מקדימה: לדמות אישור של תום</button>' : '<button type="button" class="btn-out" id="g-check">לבדוק אם השובר אושר</button>'}${demoNote}`;
         $('#g-copy').onclick = async () => { try { await navigator.clipboard.writeText(C.phone.replace(/-/g, '')); $('#g-copy').textContent = 'הועתק ✓'; } catch (e) { $('#g-copy').textContent = C.phone; } };
         $('#g-check')?.addEventListener('click', () => status(code));
