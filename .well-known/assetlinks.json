@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "com.tomchutattoo.app",
+    "sha256_cert_fingerprints": ["EE:0C:35:5B:52:8B:86:9D:EB:F2:C1:27:40:5B:A3:4E:3F:89:3F:0B:5E:5F:EF:1A:81:AA:90:FE:90:97:36:D6"]
+  }
+}]
