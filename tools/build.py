@@ -235,7 +235,7 @@ def page(path, title, desc, body, R='', ld=None, robots='index,follow'):
     PAGES.append(path)
 
 PAGES = []
-TAGN = {'fine': 'קו עדין', 'color': 'צבע', 'sketch': 'סקיצה', 'studio': 'בסטודיו'}
+TAGN = {'fine': 'קו עדין', 'color': 'צבע', 'sketch': 'קווי עיפרון', 'studio': 'בסטודיו'}
 
 # ================================================================ HOME
 # appended into build.py: SVG art per tile
@@ -402,7 +402,7 @@ for w in gal_items:
     n = int(w['id'][1:])
     gl += f'<li data-tag="{w["tag"]}"><button type="button" data-full="{{R}}assets/img/works/work{n}-1000.webp" data-alt="{e(w["alt"])}" aria-label="{TAGN[w["tag"]]}: {e(w["alt"])} – הגדלה">{pic(n, w["alt"], sizes="(max-width: 520px) 100vw, (max-width: 1000px) 50vw, 290px")}<span class="cap" aria-hidden="true">{TAGN[w["tag"]]}</span></button></li>'
 cr = [('index.html', 'בית'), (None, 'עבודות')]
-works = phead('קו עדין. <span class="iri-text">הרבה נשמה.</span>', 'מבחר עבודות של תום – Fine Line, צבע עדין, סקיצות ורגעים מהסטודיו. לוחצים על תמונה כדי להגדיל, ואפשר לדפדף עם החיצים או בהחלקה.', cr, '') + f'''
+works = phead('קו עדין. <span class="iri-text">הרבה נשמה.</span>', 'מבחר עבודות של תום – Fine Line, צבע עדין, קווי עיפרון ורגעים מהסטודיו. לוחצים על תמונה כדי להגדיל, ואפשר לדפדף עם החיצים או בהחלקה.', cr, '') + f'''
 <section aria-labelledby="gal-h">
   <div class="wrap">
     <h2 id="gal-h" class="sr">גלריית עבודות</h2>
@@ -433,7 +433,7 @@ works = phead('קו עדין. <span class="iri-text">הרבה נשמה.</span>',
   <div class="lb-stage"><img alt=""></div>
   <button type="button" class="prev" aria-label="התמונה הקודמת">›</button><button type="button" class="next" aria-label="התמונה הבאה">‹</button>
 </div>'''
-page('works.html', 'עבודות – גלריית קעקועים | Tomchu Tattoo', 'גלריית קעקועים של תום גבע: Fine Line, צבע עדין, סקיצות, לפני ואחרי של חידושים וקאברים. סטודיו פרטי באלפי מנשה.', works, ld=[crumbs_ld(cr)])
+page('works.html', 'עבודות – גלריית קעקועים | Tomchu Tattoo', 'גלריית קעקועים של תום גבע: Fine Line, צבע עדין, קווי עיפרון, לפני ואחרי של חידושים וקאברים. סטודיו פרטי באלפי מנשה.', works, ld=[crumbs_ld(cr)])
 
 # CSS for compare 'after' wrapper: picture inside .after needs absolute
 # ================================================================ STUDIO
@@ -496,7 +496,7 @@ tom = phead('היי, <span class="iri-text">אני תום</span>', 'תום גב�
       <article class="card rise" style="--k:1"><h3>איך אני עובדת</h3><p>לא צריך להגיע עם ציור מוכן. נשב יחד על כוס קפה, אקשיב לסיפור שלך, נבין איזה סגנון מרגש אותך – ואעצב סקיצה אישית שתהיה רק שלך.</p></article>
       <article class="card rise" style="--k:2"><h3>מה מרגש אותי במיוחד</h3><p>קאברים (Cover Up) וקעקועים על צלקות. יש משהו מרפא בלקחת זיכרון ישן או צלקת ולהפוך אותם למשהו חדש ויפה שמחזיר את הביטחון העצמי.</p></article>
     </div>
-    <div class="stack" style="margin-top:22px"><h3>הסגנונות שלי</h3><ul class="chips"><li>Fine Line</li><li>ריאליזם</li><li>קאברים</li><li>סקיצה</li><li>עיצוב אישי</li></ul></div>
+    <div class="stack" style="margin-top:22px"><h3>הסגנונות שלי</h3><ul class="chips"><li>Fine Line</li><li>ריאליזם</li><li>קאברים</li><li>קווי עיפרון</li><li>עיצוב אישי</li></ul></div>
   </div>
 </section>
 {STUDIO_SECTIONS}
@@ -554,7 +554,7 @@ def opts(name, items):
         out += f'<div class="opt"><input type="radio" name="{name}" id="{name}-{v}" value="{v}"><label for="{name}-{v}"><b>{b}{pd}</b>{f"<small>{s}</small>" if name=="size" else ""}</label></div>'
     return out
 styles = [('fine', 'Fine Line', 'קווים דקים ועדינים', 0), ('real', 'ריאליזם', 'הצללות ועומק כמו תמונה', 0), ('color', 'צבע עדין', 'צבעי מים ופסטל', 0),
-          ('sketch', 'סקיצה / איור', 'מראה של ציור יד', 0), ('letter', 'כיתוב', 'מילה, משפט, תאריך', 0), ('tiny', 'מיני', 'סמל קטן ועדין', 0), ('cover', 'קאבר / צלקת', 'חידוש או קאבר על ישן', 0)]
+          ('sketch', 'קווי עיפרון / איור', 'מראה של ציור יד', 0), ('letter', 'כיתוב', 'מילה, משפט, תאריך', 0), ('tiny', 'מיני', 'סמל קטן ועדין', 0), ('cover', 'קאבר / צלקת', 'חידוש או קאבר על ישן', 0)]
 sizes = [('xs', 'מיני', 'עד 4 ס״מ', 0), ('s', 'קטן', '4–8 ס״מ', 0), ('m', 'בינוני', '8–15 ס״מ', 0), ('l', 'גדול', '15 ס״מ ומעלה', 0)]
 places = [('wrist', 'פרק כף היד', 'עד 7 ס״מ', 3), ('forearm', 'אמה', '5–18 ס״מ', 2), ('upperarm', 'זרוע עליונה', '8–20 ס״מ', 2), ('shoulder', 'כתף / עורף', '6–15 ס״מ', 2), ('ear', 'מאחורי האוזן', 'עד 4 ס״מ', 3),
           ('collar', 'עצם הבריח', '4–12 ס״מ', 4), ('ribs', 'צלעות', '6–25 ס״מ', 5), ('back', 'גב', '10–40 ס״מ', 3), ('thigh', 'ירך', '10–25 ס״מ', 2), ('ankle', 'קרסול', 'עד 8 ס״מ', 4)]

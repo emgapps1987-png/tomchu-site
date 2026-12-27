@@ -154,7 +154,7 @@ const ttGuard = () => { let hp = document.getElementById('tt-hp'); if (!hp) { co
     };
     const STYLES = {
       fine: { n: 'Fine Line – קו עדין', tag: 'fine', t: 1 }, real: { n: 'ריאליזם', tag: 'fine', t: 1.6 }, color: { n: 'צבע עדין', tag: 'color', t: 1.3 },
-      sketch: { n: 'סקיצה / איור', tag: 'sketch', t: 1.2 }, letter: { n: 'כיתוב', tag: 'fine', t: .8 }, cover: { n: 'קאבר או צלקת', tag: 'ba', t: 1.5 }, tiny: { n: 'מיני', tag: 'fine', t: .7 }
+      sketch: { n: 'קווי עיפרון / איור', tag: 'sketch', t: 1.2 }, letter: { n: 'כיתוב', tag: 'fine', t: .8 }, cover: { n: 'קאבר או צלקת', tag: 'ba', t: 1.5 }, tiny: { n: 'מיני', tag: 'fine', t: .7 }
     };
     const SIZES = { xs: { n: 'מיני (עד 4 ס״מ)', h: [0.5, 1] }, s: { n: 'קטן (4–8 ס״מ)', h: [1, 2] }, m: { n: 'בינוני (8–15 ס״מ)', h: [2, 3.5] }, l: { n: 'גדול (15+ ס״מ)', h: [3.5, 6] } };
     const SAMPLES = JSON.parse($('#guide-samples').textContent);
