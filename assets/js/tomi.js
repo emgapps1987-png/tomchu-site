@@ -38,7 +38,7 @@ const css = `
 .tm-bot::after{content:"";position:absolute;left:22%;right:22%;bottom:-4px;height:12px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.55),rgba(0,0,0,0));animation:tm-sh 3.6s ease-in-out infinite}@keyframes tm-sh{50%{transform:scale(.8);opacity:.6}}
 .tm-say{position:absolute;left:88%;bottom:62%;white-space:nowrap;background:var(--surface);color:var(--ink);border:1px solid var(--fline);border-radius:18px 18px 18px 4px;padding:8px 14px;font:700 .94rem var(--f-d);box-shadow:0 8px 22px -8px rgba(0,0,0,.7);opacity:0;transform:translateX(-10px) scale(.9);transition:.35s;pointer-events:none}.tm-say.tm-in{opacity:1;transform:none}
 html.tm-open .tm-bot{visibility:hidden}
-.tm-dlg{position:fixed;z-index:80;left:18px;bottom:18px;width:340px;height:min(520px,calc(100dvh - 110px));display:flex;flex-direction:column;background:var(--surface);color:var(--ink);border:1px solid var(--fline);border-radius:20px;box-shadow:0 18px 44px -12px rgba(0,0,0,.8);transform-origin:0 100%;animation:tm-pop .28s cubic-bezier(.2,1.3,.4,1);font:400 .9rem/1.5 var(--f-b);text-align:start}@keyframes tm-pop{from{transform:scale(.7);opacity:0}}
+.tm-dlg{position:fixed;z-index:80;padding:0;margin:0;left:18px;bottom:18px;width:340px;height:min(520px,calc(100dvh - 110px));display:flex;flex-direction:column;background:var(--surface);color:var(--ink);border:1px solid var(--fline);border-radius:20px;box-shadow:0 18px 44px -12px rgba(0,0,0,.8);transform-origin:0 100%;animation:tm-pop .28s cubic-bezier(.2,1.3,.4,1);font:400 .9rem/1.5 var(--f-b);text-align:start}@keyframes tm-pop{from{transform:scale(.7);opacity:0}}
 .tm-dlg[hidden]{display:none}
 .tm-dlg button,.tm-dlg input{font:inherit;color:inherit;margin:0}.tm-dlg button{cursor:pointer}.tm-dlg p{margin:0}.tm-dlg h2,.tm-dlg h3{font-family:var(--f-d);line-height:1.2;margin:0;letter-spacing:0;text-wrap:initial}
 .tm-top{position:relative;display:flex;align-items:center;gap:6px;padding:7px 12px 6px;background:var(--iri-btn);border-radius:19px 19px 0 0;color:#fff}.tm-top div{flex:1}.tm-top h2{font-size:1.05rem;font-weight:800;color:#fff}.tm-top p{font-size:.76rem;color:#fff}
@@ -62,8 +62,8 @@ html.tm-open .tm-bot{visibility:hidden}
 document.head.appendChild(Object.assign(document.createElement('style'), { textContent: css }));
 const wrap = document.createElement('div');
 wrap.innerHTML = '<button class="tm-bot" id="tm-launch" type="button" aria-haspopup="dialog" aria-label="תומי, העוזרת הדיגיטלית. פתיחת שאלות ותשובות"><span class="tm-say" id="tm-say" aria-hidden="true"></span><span class="tm-spr"></span></button>' +
-  '<section class="tm-dlg" id="tm-dlg" role="dialog" aria-modal="true" aria-labelledby="tm-t" hidden><div class="tm-top"><span class="tm-spr" id="tm-spr2" aria-hidden="true"></span><div><h2 id="tm-t">היי, אני תומי</h2><p>העוזרת הדיגיטלית של תום</p></div><button class="tm-x" id="tm-x" type="button" aria-label="סגירה">×</button></div>' +
-  '<div class="tm-find"><input id="tm-q" type="search" enterkeyhint="search" autocomplete="off" placeholder="לדוגמה: מתי מותר להיכנס לים?" aria-label="חיפוש שאלה"></div><div class="tm-view" id="tm-v" aria-live="polite" tabindex="-1"></div></section>';
+  '<div class="tm-dlg" id="tm-dlg" role="dialog" aria-modal="true" aria-labelledby="tm-t" hidden><div class="tm-top"><span class="tm-spr" id="tm-spr2" aria-hidden="true"></span><div><h2 id="tm-t">היי, אני תומי</h2><p>העוזרת הדיגיטלית של תום</p></div><button class="tm-x" id="tm-x" type="button" aria-label="סגירה">×</button></div>' +
+  '<div class="tm-find"><input id="tm-q" type="search" enterkeyhint="search" autocomplete="off" placeholder="לדוגמה: מתי מותר להיכנס לים?" aria-label="חיפוש שאלה"></div><div class="tm-view" id="tm-v" aria-live="polite" tabindex="-1"></div></div>';
 document.body.append(...wrap.children);
 const dlg = $('tm-dlg'), v = $('tm-v'), inp = $('tm-q'), launch = $('tm-launch'), say = $('tm-say');
 
