@@ -15,6 +15,7 @@ const CARE = [['מיד אחרי', 'הכיסוי והשטיפה הראשונה', 
 const WARN = '<div class="tm-warn"><b>חשוב:</b> אם אחרי 48 שעות יש אדמומיות שמתפשטת, חום מקומי, נפיחות שמחמירה, מוגלה או חום גוף, פנו לרופא/ה, ועדכנו את תום.</div>';
 const ALL = QA.flatMap((c) => c.q.map((q) => ({ q: q[0], a: q[1], p: q[2], c })));
 CARE.forEach((c, i) => ALL.push({ q: ['מה עושים מיד אחרי הקעקוע?', 'איך מטפלים בקעקוע בימים 1 עד 3?', 'מתקלף ומגרד, זה נורמלי?', 'מתי מותר ים, בריכה ושמש?', 'איך שומרים על הקעקוע אחרי שהחלים?'][i], a: c[1] + ' ' + c[2], care: i, k: ['כיסוי ניילון מקלחת שטיפה סבון להוריד', 'משחה בפנטן נוזל שטיפה כמה פעמים', 'גירוד קילוף גלד פצע מגרד קרם לחות', 'ים בריכה שמש שיזוף ספורט אמבטיה ג׳קוזי מקלחת להתקלח לשחות להיכנס מותר', 'קרם הגנה שמש דוהה תיקון ביקורת'][i] }));
+ALL.push({ q: 'כמה זמן לוקחת ההחלמה?', a: 'ההחלמה מתקדמת בשלבים. בימים 1–3 שומרים על ניקיון ושוטפים 2–3 פעמים ביום. בימים 4–14 העור מתקלף ומגרד, זה סימן שהוא מחלים. בחודש הראשון נמנעים משמש ישירה, ים, בריכה, ג׳קוזי, סאונה ואמבטיה. חודש אחרי הקעקוע קובעים ביקורת בסטודיו.', sum: 1, k: 'החלמה מחלים להחלים ריפוי זמן כמה שבועות ימים חודש מתי יחלים מוכן' });
 ALL.push({ q: 'מתי הסטודיו פתוח?', a: 'א׳–ה׳ 10:00–22:00 · ו׳ 10:00–16:00 · מוצ״ש בתיאום מראש. הסטודיו עובד בתיאום מראש.', p: 'contact.html', c: QA[1], k: 'שעות פתיחה שישי שבת כתובת' });
 const KW = { 'כמה עולה קעקוע?': 'מחיר מחירון עלות כסף תשלום', 'זה הקעקוע הראשון שלי. זה כואב?': 'כאב כואב מפחד פחד לחץ', 'איפה הסטודיו? יש חניה?': 'כתובת מיקום להגיע חנייה', 'מגיל כמה אפשר להיקעקע?': 'גיל בן בת 16 17 הורה הורים קטין', 'כמה עולה שובר מתנה לקעקוע?': 'מחיר גיפט קארד מתנה', 'אפשר לכסות כל קעקוע?': 'קאבר כיסוי להסתיר', 'כמה עולה ציור מקורי?': 'מחיר תמונה קנבס', 'אפשר לבטל תור?': 'ביטול לדחות להזיז', 'הסטודיו סטרילי ובטוח?': 'היגיינה מחטים נקי' };
 const norm = (s) => s.replace(/[\u0591-\u05C7]/g, '').replace(/[^\u05D0-\u05EA0-9a-zA-Z ]/g, ' ').toLowerCase().replace(/[ךםןףץ]/g, (c) => 'כמנפצ'['ךםןףץ'.indexOf(c)]);
@@ -23,6 +24,21 @@ const stem = (w) => { let o = w; if (o.length > 3) o = o.replace(/^[והבלמש
 ALL.forEach((x) => { x.wq = words(x.q + ' ' + (x.k || '') + ' ' + (KW[x.q] || '')); x.wa = words(x.a); });
 const hit = (a, b) => a === b ? 1 : (a.length > 2 && b.startsWith(a) || b.length > 2 && a.startsWith(b)) ? .7 : 0;
 const search = (t) => { const w = words(t); if (!w.length) return []; return ALL.map((x) => ({ x, s: w.reduce((n, a) => n + 3 * Math.max(0, ...x.wq.map((b) => hit(a, b))) + Math.max(0, ...x.wa.map((b) => hit(a, b))), 0) / w.length })).filter((r) => r.s >= 1).sort((a, b) => b.s - a.s).slice(0, 6).map((r) => r.x); };
+const INTENTS = [
+  { k: ['החלמ', 'מחלימ', 'חלימ', 'ריפוי', 'מתרפא', 'טיפול', 'טפל', 'מטפל', 'משח', 'קרמ', 'שטיפ', 'שטופ', 'שוטפ', 'מקלחת', 'תקלח', 'מתקלפ', 'קילופ', 'מגרד', 'גירוד', 'גלד', 'בריכ', 'שמש', 'שיזופ', 'ספורט', 'אימונ', 'תאמנ', 'כושר', 'ניילונ', 'לשימ', 'מרוח', 'מורח', 'סבונ', 'שחות', 'שוחה'], x: ['ים', 'הים', 'לים', 'בים'], care: 1 },
+  { k: ['מחיר', 'עולה', 'עלות', 'כספ', 'תשלומ', 'שלמ', 'יקר', 'זול', 'תקציב'], q: 'כמה עולה קעקוע?' },
+  { k: ['תור', 'קבוע', 'קביע', 'הזמינ', 'פנוי', 'זמינ', 'פגיש', 'ייעוצ'], link: ['contact.html', 'לקביעת תור'] },
+  { k: ['כתובת', 'איפה', 'מיקומ', 'הגיע', 'מגיעימ', 'ווייז', 'waze', 'חני', 'נמצא'], q: 'איפה הסטודיו? יש חניה?' },
+  { k: ['שעות', 'פתוח', 'סגור', 'שישי', 'שבת', 'מוצש'], q: 'מתי הסטודיו פתוח?' },
+  { k: ['כאב', 'כואב', 'פחד', 'מפחד', 'חושש', 'לחוצ'], q: 'זה הקעקוע הראשון שלי. זה כואב?', link: ['guide.html', 'לדירוג הרגישות לפי מיקום'] },
+  { k: ['שובר', 'מתנה', 'גיפט', 'gift'], cat: 'gift' },
+  { k: ['ציור', 'קנבס', 'תמונ', 'art'], cat: 'art' },
+  { k: ['גיל', 'קטינ', 'הורה', 'הורימ', 'נער'], q: 'מגיל כמה אפשר להיקעקע?' },
+  { k: ['קאבר', 'cover', 'הסתיר', 'צלקת', 'צלקות'], q: 'אפשר לכסות כל קעקוע?' },
+  { k: ['ביטול', 'בטל', 'דחות', 'הזיז'], q: 'אפשר לבטל תור?' },
+  { k: ['מקדמ', 'מראש'], q: 'יש מקדמה?' },
+];
+const intents = (t) => { const ws = norm(t).split(/\s+/).filter(Boolean); return INTENTS.filter((it) => (it.x || []).some((x) => ws.includes(norm(x))) || it.k.some((k) => { const n = norm(k); return ws.some((w) => w.includes(n)); })); };
 const MED = /אדו[םמ]|אדמומי|מוגלה|נפוח|נפיח|זיהו|חום|אלרג|תרופ|הריו|סוכרת|דימו|מדמם|דלקת|הנקה|מיניק|פריחה|רופא/;
 
 const css = `
@@ -36,7 +52,7 @@ const css = `
 .tm-gl{position:absolute;width:19%;aspect-ratio:.85;border-radius:50%;background:#fff}.tm-gl::after{content:"";position:absolute;left:150%;top:175%;width:42%;aspect-ratio:1;border-radius:50%;background:#fff}
 .tm-bot .tm-spr{animation:tm-fl 3.6s ease-in-out infinite;filter:drop-shadow(0 10px 14px rgba(0,0,0,.5))}@keyframes tm-fl{50%{transform:translateY(-8px)}}
 .tm-bot::after{content:"";position:absolute;left:22%;right:22%;bottom:-4px;height:12px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.55),rgba(0,0,0,0));animation:tm-sh 3.6s ease-in-out infinite}@keyframes tm-sh{50%{transform:scale(.8);opacity:.6}}
-.tm-say{position:absolute;left:88%;bottom:62%;white-space:nowrap;background:var(--surface);color:var(--ink);border:1px solid var(--fline);border-radius:18px 18px 18px 4px;padding:8px 14px;font:700 .94rem var(--f-d);box-shadow:0 8px 22px -8px rgba(0,0,0,.7);opacity:0;transform:translateX(-10px) scale(.9);transition:.35s;pointer-events:none}.tm-say.tm-in{opacity:1;transform:none}
+.tm-say{position:absolute;left:0;bottom:calc(100% + 4px);white-space:nowrap;background:var(--surface);color:var(--ink);border:1px solid var(--fline);border-radius:16px 16px 16px 4px;padding:7px 13px;font:700 .9rem var(--f-d);box-shadow:0 8px 22px -8px rgba(0,0,0,.7);opacity:0;transform:translateY(8px) scale(.9);transform-origin:0 100%;transition:opacity .35s,transform .35s;pointer-events:none}.tm-say.tm-in{opacity:1;transform:none}
 html.tm-open .tm-bot{visibility:hidden}
 .tm-dlg{position:fixed;z-index:80;padding:0;margin:0;left:18px;bottom:18px;width:340px;height:min(520px,calc(100dvh - 110px));display:flex;flex-direction:column;background:var(--surface);color:var(--ink);border:1px solid var(--fline);border-radius:20px;box-shadow:0 18px 44px -12px rgba(0,0,0,.8);transform-origin:0 100%;animation:tm-pop .28s cubic-bezier(.2,1.3,.4,1);font:400 .9rem/1.5 var(--f-b);text-align:start}@keyframes tm-pop{from{transform:scale(.7);opacity:0}}
 .tm-dlg[hidden]{display:none}
@@ -49,14 +65,14 @@ html.tm-open .tm-bot{visibility:hidden}
 .tm-cats{display:flex;flex-wrap:wrap;gap:6px}.tm-cats button{min-height:36px;border-radius:99px;border:1px solid var(--fline);background:var(--surface2);font:600 .84rem/1.2 var(--f-b);padding:0 12px}.tm-cats .tm-care{background:var(--iri-btn);border:0;color:#fff;font-weight:700}
 .tm-qs{display:grid}.tm-qs button{text-align:start;min-height:38px;background:none;border:0;border-bottom:1px solid var(--line);padding:6px 2px;font-size:.9rem}.tm-qs button:hover{color:var(--vi)}
 .tm-ans h3{font-size:1.02rem;line-height:1.25;margin:6px 0}.tm-a{font-size:.92rem;line-height:1.55}
-.tm-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.tm-btn{display:inline-flex;align-items:center;min-height:38px;padding:0 14px;font-size:.86rem;border-radius:99px;border:1px solid var(--fline);background:var(--surface2);text-decoration:none;color:inherit;font-weight:700}.tm-wa{background:#25D366;color:#06240F;border:0}
+.tm-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.tm-btn{display:inline-flex;align-items:center;min-height:38px;padding:0 14px;font-size:.86rem;border-radius:99px;border:1px solid var(--fline);background:var(--surface2);text-decoration:none;color:inherit;font-weight:700}.tm-wa{background:#25D366;color:#06240F;border:0}.tm-go{background:var(--iri-btn);color:#fff!important;border:0}
 .tm-back{background:none;border:0;min-height:34px;font-size:.84rem;padding:0;color:var(--muted)!important;font-weight:600;text-decoration:underline;text-underline-offset:4px}
 .tm-days{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}.tm-days button{min-height:36px;padding:0 11px;font-size:.84rem;border-radius:99px;border:1px solid var(--fline);background:var(--surface2);font-weight:600}.tm-days [aria-pressed=true]{background:var(--iri-btn);color:#fff;border-color:transparent}
 .tm-warn{background:#3a1826;border:1px solid #e8467f;border-radius:12px;padding:9px 11px;margin-top:10px;font-size:.86rem}html.light .tm-warn{background:#FDE8EF;border-color:#A3184B}
 .tm-yn{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px;font-size:.86rem}.tm-yn ul{margin:0;padding:0;padding-inline-start:18px}
 .tm-fb{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;padding-top:9px;border-top:1px solid var(--line);font-size:.84rem}.tm-fb button{min-height:36px;padding:0 13px;border-radius:99px;border:1px solid var(--fline);background:var(--surface2);font-weight:600}
 .tm-hrt{position:absolute;right:calc(20px + var(--x));top:10px;font-style:normal;font-size:18px;pointer-events:none;animation:tm-hrt 1.4s var(--d) ease-out both}@keyframes tm-hrt{from{opacity:0;transform:translateY(0) scale(.4)}20%{opacity:1}to{opacity:0;transform:translateY(-90px) scale(1.2)}}
-@media(max-width:860px){.tm-bot{left:auto;right:6px;width:66px;bottom:calc(80px + env(safe-area-inset-bottom))}.tm-say{left:auto;right:88%;border-radius:18px 18px 4px 18px;transform:translateX(10px) scale(.9);font-size:.88rem}
+@media(max-width:860px){.tm-bot{left:auto;right:6px;width:66px;bottom:calc(80px + env(safe-area-inset-bottom))}.tm-say{left:auto;right:0;border-radius:16px 16px 4px 16px;transform-origin:100% 100%;font-size:.86rem}
 .tm-dlg{right:0;left:0;bottom:0;width:auto;height:min(72dvh,calc(100dvh - 90px));border-radius:20px 20px 0 0;font-size:.95rem;border-width:1px 0 0;box-shadow:0 0 0 100vmax rgba(0,0,0,.62);transform-origin:50% 100%;padding-bottom:env(safe-area-inset-bottom)}.tm-cats button,.tm-days button,.tm-btn,.tm-fb button,.tm-back{min-height:44px}.tm-qs button{min-height:44px;font-size:.95rem}.tm-a{font-size:.98rem}.tm-find input{height:46px;font-size:16px}.tm-x{width:44px;height:44px}}
 @media print{.tm-bot,.tm-dlg{display:none!important}}`;
 document.head.appendChild(Object.assign(document.createElement('style'), { textContent: css }));
@@ -101,8 +117,9 @@ const tick = (now) => {
 };
 requestAnimationFrame(tick);
 setInterval(() => { if (!document.hidden && dlg.hidden) wave(); }, 18000); setTimeout(wave, 900);
-let seen = false; try { seen = sessionStorage.getItem('tm-hi') === '1'; sessionStorage.setItem('tm-hi', '1'); } catch (e) {}
-if (!seen) { const h = new Date().getHours(); say.textContent = (h < 5 ? 'לילה טוב' : h < 12 ? 'בוקר טוב' : h < 17 ? 'צהריים טובים' : h < 21 ? 'ערב טוב' : 'לילה טוב') + '! צריכים עזרה?'; setTimeout(() => say.classList.add('tm-in'), 1400); setTimeout(() => say.classList.remove('tm-in'), 13000); }
+const SAY = [((h) => (h < 5 ? 'לילה טוב' : h < 12 ? 'בוקר טוב' : h < 17 ? 'צהריים טובים' : h < 21 ? 'ערב טוב' : 'לילה טוב'))(new Date().getHours()) + '!', 'שלום, אני תומי', 'דברו איתי', 'אני פה', 'זמינה לכל שאלה', 'איך אפשר לעזור?', 'צריכים עזרה?', 'שאלה על קעקוע? אני כאן'];
+let sayI = 0; const sayNext = () => { if (document.hidden || !dlg.hidden) return; say.textContent = SAY[sayI++ % SAY.length]; say.classList.add('tm-in'); setTimeout(() => say.classList.remove('tm-in'), 4600); };
+setTimeout(sayNext, 1400); if (!mq.matches) setInterval(sayNext, 11000);
 launch.addEventListener('pointerenter', () => { wave(); hop(); });
 inp.addEventListener('focus', () => st.curious = 1); inp.addEventListener('blur', () => st.curious = 0);
 const hearts = () => { if (calm()) return; const h = $('tm-spr2').parentNode; for (let i = 0; i < 7; i++) { const e = document.createElement('i'); e.className = 'tm-hrt'; e.textContent = '♥'; e.setAttribute('aria-hidden', 'true'); e.style.cssText = `--x:${(Math.random() * 90 - 10).toFixed(0)}px;--d:${i * 70}ms;color:${['#E8467F', '#9B5BD6', '#16B3C2', '#ffc23d'][i % 4]}`; h.append(e); setTimeout(() => e.remove(), 1600); } };
@@ -116,9 +133,20 @@ const talk = () => { nod(); happy(2200); };
 const V = {
   home() { draw(`<div class="tm-cats"><button type="button" class="tm-care" data-care="0">טיפול בקעקוע</button>${QA.map((c, i) => `<button type="button" data-c="${i}">${c.t}</button>`).join('')}<button type="button" data-q="${ALL.indexOf(by('מתי הסטודיו פתוח?'))}">שעות פתיחה</button></div><h3>שואלים הרבה</h3>` + list(['כמה עולה קעקוע?', 'זה הקעקוע הראשון שלי. זה כואב?', 'מתי מותר ים, בריכה ושמש?', 'יש מקדמה?', 'אפשר לכסות כל קעקוע?', 'מגיל כמה אפשר להיקעקע?', 'איפה הסטודיו? יש חניה?'].map(by))); },
   cat(i) { draw(`<button type="button" class="tm-back" data-b>חזרה</button><h3>${QA[i].t}</h3>` + list(ALL.filter((x) => x.c === QA[i])), 1); },
-  ans(i) { const x = ALL[i]; if (x.care != null) return V.care(x.care); const near = ALL.filter((y) => y.c === x.c && y !== x), k = near.findIndex((y) => ALL.indexOf(y) > i), m = [...near.slice(Math.max(0, k)), ...near.slice(0, Math.max(0, k))].slice(0, 3); draw(`<button type="button" class="tm-back" data-b>חזרה</button><div class="tm-ans"><h3>${esc(x.q)}</h3><p class="tm-a">${esc(x.a)}</p><div class="tm-row">${ask('היי תום, יש לי שאלה: ' + x.q)}<a class="tm-btn" href="/${x.p}">לעמוד באתר</a></div>${FB}</div><h3>אולי גם זה יעניין</h3>` + list(m), 1); talk(); },
+  ans(i) { const x = ALL[i]; if (x.care != null) return V.care(x.care); const near = ALL.filter((y) => (x.sum ? y.care != null : y.c === x.c) && y !== x), k = near.findIndex((y) => ALL.indexOf(y) > i), m = [...near.slice(Math.max(0, k)), ...near.slice(0, Math.max(0, k))].slice(0, 3); draw(`<button type="button" class="tm-back" data-b>חזרה</button><div class="tm-ans"><h3>${esc(x.q)}</h3><p class="tm-a">${esc(x.a)}</p><div class="tm-row">${ask('היי תום, יש לי שאלה: ' + x.q)}${x.sum ? '<button type="button" class="tm-btn tm-go" data-care="0">למדריך לפי שלבים</button><a class="tm-btn" href="/healing.html">ליומן ההחלמה</a>' : `<a class="tm-btn" href="/${x.p}">לעמוד באתר</a>`}</div>${FB}</div><h3>אולי גם זה יעניין</h3>` + list(m), 1); talk(); },
   care(i) { const c = CARE[i]; draw(`<button type="button" class="tm-back" data-b>חזרה</button><div class="tm-ans"><h3>טיפול בקעקוע</h3><div class="tm-days">${CARE.map((d, j) => `<button type="button" data-day="${j}" aria-pressed="${j == i}">${d[0]}</button>`).join('')}</div><h3>${c[1]}</h3><p class="tm-a">${c[2]}</p>${WARN}<div class="tm-yn"><div><h3>כן</h3><ul><li>ידיים נקיות לפני כל מגע</li><li>סבון עדין ללא בישום</li><li>שכבה דקה של משחה</li><li>בגדים רכים ורחבים</li><li>הרבה מים ושינה טובה</li></ul></div><div><h3>לא</h3><ul><li>לגרד או לקלף</li><li>שמש ישירה בחודש הראשון</li><li>ים, בריכה, ג׳קוזי וסאונה</li><li>שכבה עבה של משחה</li><li>מגבת משותפת על הקעקוע</li></ul></div></div><div class="tm-row">${ask('היי תום, יש לי שאלה על הטיפול בקעקוע: ')}<a class="tm-btn" href="/healing.html">ליומן ההחלמה</a></div>${FB}</div>`); talk(); },
-  find(t) { const r = search(t), med = MED.test(t); draw((med ? WARN + '<p style="margin-top:12px">בשאלה רפואית לא עונים כאן. פונים לרופא/ה, ואפשר גם לעדכן את תום.</p>' : '') + (r.length ? '<h3>מצאתי:</h3>' + list(r) : med ? '' : '<h3>אין לי תשובה מוכנה לזה</h3><p>תום תענה לך אישית. השאלה כבר כתובה בהודעה, רק לשלוח.</p>') + `<div class="tm-row">${ask('היי תום, יש לי שאלה: ' + t)}</div>`); },
+  find(t) {
+    const med = MED.test(t), its = intents(t).slice(0, 2); let r = search(t), sc = '';
+    for (const it of its) {
+      if (it.care) { sc += '<button type="button" class="tm-btn tm-go" data-care="0">טיפול בקעקוע: המדריך לפי שלבים</button><a class="tm-btn" href="/healing.html">ליומן ההחלמה</a>'; const top = /החלמ|חלימ|ריפוי|כמה זמנ|כמה ימימ|כמה שבועות/.test(norm(t)) ? ALL.filter((x) => x.sum) : []; r = [...top, ...r.filter((x) => !x.sum)]; if (/(^| )[הלב]?ימ( |$)|בריכ|שמש|שיזופ|שחות|שוחה|ספורט|תאמנ|כושר|מקלח|תקלח|אמבט|סאונ/.test(norm(t))) { const sea = by('מתי מותר ים, בריכה ושמש?'); r = [sea, ...r.filter((x) => x !== sea)]; } r = [...r, ...ALL.filter((x) => x.care != null && !r.includes(x))]; }
+      if (it.q) { const x = by(it.q); r = [x, ...r.filter((y) => y !== x)]; }
+      if (it.cat) { const i = QA.findIndex((c) => c.id === it.cat); sc += `<button type="button" class="tm-btn tm-go" data-c="${i}">${QA[i].t}: כל התשובות</button>`; }
+      if (it.link) sc += `<a class="tm-btn" href="/${it.link[0]}">${it.link[1]}</a>`;
+    }
+    r = r.slice(0, 6);
+    if (/^(שלומ|היי|הי|אהלנ|בוקר טוב|ערב טוב|מה נשמע|מה קורה)( |$)/.test(norm(t)) && !r.length && !sc) return draw('<h3>היי! במה אפשר לעזור?</h3><p>אפשר לשאול אותי על מחיר, תורים, טיפול בקעקוע, סגנונות, שוברים וציורים.</p>' + list(['כמה עולה קעקוע?', 'כמה זמן לוקחת ההחלמה?', 'זה הקעקוע הראשון שלי. זה כואב?', 'מתי הסטודיו פתוח?'].map(by)));
+    draw((med ? WARN + '<p style="margin-top:12px">בשאלה רפואית לא עונים כאן. פונים לרופא/ה, ואפשר גם לעדכן את תום.</p>' : '') + (sc ? `<div class="tm-row" style="margin-top:8px">${sc}</div>` : '') + (r.length ? '<h3>מצאתי:</h3>' + list(r) : med || sc ? '' : '<h3>אין לי תשובה מוכנה לזה</h3><p>תום תענה לך אישית. השאלה כבר כתובה בהודעה, רק לשלוח.</p>') + `<div class="tm-row">${ask('היי תום, יש לי שאלה: ' + t)}</div>`);
+  },
 };
 let cur = ['home'], stack = [];
 const go = (...a) => { stack.push(cur); cur = a; V[a[0]](a[1]); }, back = () => { cur = stack.pop() || ['home']; if (cur[0] !== 'find') inp.value = ''; V[cur[0]](cur[1]); };
