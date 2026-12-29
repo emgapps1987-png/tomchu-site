@@ -117,7 +117,7 @@ const tick = (now) => {
 };
 requestAnimationFrame(tick);
 setInterval(() => { if (!document.hidden && dlg.hidden) wave(); }, 18000); setTimeout(wave, 900);
-const SAY = [((h) => (h < 5 ? 'לילה טוב' : h < 12 ? 'בוקר טוב' : h < 17 ? 'צהריים טובים' : h < 21 ? 'ערב טוב' : 'לילה טוב'))(new Date().getHours()) + '!', 'שלום, אני תומי', 'דברו איתי', 'אני פה', 'זמינה לכל שאלה', 'איך אפשר לעזור?', 'צריכים עזרה?', 'שאלה על קעקוע? אני כאן'];
+const SAY = [((h) => (h < 5 ? 'לילה טוב' : h < 12 ? 'בוקר טוב' : h < 17 ? 'צהריים טובים' : h < 21 ? 'ערב טוב' : 'לילה טוב'))(new Date().getHours()) + '!', 'שלום, אני תומי', 'דברו איתי', 'אני פה', 'זמינה לכל שאלה', 'איך אפשר לעזור?', 'צריכים עזרה?', 'שאלה על קעקוע? אני כאן', 'אני אשב פה לבד בחושך'];
 let sayI = 0; const sayNext = () => { if (document.hidden || !dlg.hidden) return; say.textContent = SAY[sayI++ % SAY.length]; say.classList.add('tm-in'); setTimeout(() => say.classList.remove('tm-in'), 4600); };
 setTimeout(sayNext, 1400); if (!mq.matches) setInterval(sayNext, 11000);
 launch.addEventListener('pointerenter', () => { wave(); hop(); });
